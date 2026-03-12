@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="page-title">Вход в админку</h1>
+
+<div class="panel" style="max-width: 520px;">
+  <div class="panel-title">Администратор</div>
+
+  {% if error %}
+    <div class="hint" style="color:#ff8a8a; margin-bottom:12px;">
+      {{ error }}
+    </div>
+  {% endif %}
+
+  <form method="POST" style="display:flex; flex-direction:column; gap:12px; align-items:stretch;">
+    <label>Логин</label>
+    <input class="input" name="login" required>
+
+    <label>Пароль</label>
+    <input class="input" name="password" type="password" required>
+
+    <button class="btn" type="submit" style="width:180px;">
+      Войти
+    </button>
+  </form>
+</div>
+
+{% endblock %}

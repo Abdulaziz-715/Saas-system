@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set title = "Kitchen" %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/kitchen.css') }}">
+{% endblock %}
+
+{% block content %}
+<h1 class="h1">Kitchen — Restaurant #{{ rid }}</h1>
+
+<a class="btn" href="/kitchen/manual?rid={{ rid }}">+ Ручной заказ</a>
+<br><br>
+
+<div id="cards" class="cards">
+  {% for o in orders %}
+    {% set st = (o.status or "")|lower %}
+    {% if st != "done" %}
+      <a class="card {{ 'card-red' if st in ['new','pending','created',''] else 'card-green' if st=='in_progress' else 'card-neutral' }}"
+         data-id="{{ o.id }}"
+         data-status="{{ o.status or '' }}"
+         href="/kitchen/order?rid={{ rid }}&id={{ o.id }}">
+        <div class="card-head">
+          <div class="card-title">Заказ #{{ o.id }}</div>
+          <div class="badge">{{ o.status or "new" }}</div>
+        </div>
+        <div class="card-body">
+          <div><b>Клиент:</b> {{ o.customer_wa_id }}</div>
+          <div><b>Тип:</b> {{ o.order_type or "" }} <span class="dot">•</span> <b>Оплата:</b> {{ o.payment or "" }}</div>
+        </div>
+        <div class="card-foot">
+          <div class="total">{{ o.total or 0 }} сом</div>
+          <div class="time">{{ (o.created_at | dt) or "" }}</div>
+        </div>
+      </a>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<div id="empty" class="empty" style="display:none;">(активных заказов нет)</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.__RID__ = {{ rid }};
+</script>
+<script src="{{ url_for('static', filename='js/kitchen.js') }}"></script>
+{% endblock %}

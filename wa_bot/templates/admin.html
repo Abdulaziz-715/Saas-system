@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+  <div class="admin-grid">
+    <div class="panel">
+      <h2 class="panel-title">🔧 Админка</h2>
+      <p class="help">
+        1) Создай ресторан<br>
+        2) Импортируй меню или добавь вручную<br>
+        3) Открой Kitchen и принимай заказы
+      </p>
+
+      <form class="form" method="POST" action="/admin/restaurant">
+
+        <label>Логин ресторана</label>
+        <input class="input" name="portal_login">
+
+        <label>Пароль ресторана</label>
+        <input class="input" name="portal_password" type="password">
+
+
+        <div class="field">
+          <label>Название ресторана</label>
+          <input class="input" name="name" placeholder="Например: BAHA DONER" required>
+        </div>
+
+        <div class="field">
+          <label>Admin WA ID (996...)</label>
+          <input class="input" name="admin_wa_id" placeholder="996XXXXXXXXX" required>
+        </div>
+
+        <div class="field">
+          <label>Phone Number ID (Meta)</label>
+          <input class="input" name="phone_number_id" placeholder="123456789012345" required>
+        </div>
+
+        <div class="field">
+          <label>Access Token</label>
+          <input class="input" name="access_token" placeholder="EAAG..." required>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">💾 Сохранить</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+{% endblock %}

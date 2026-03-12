@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or "WA Bot" }}</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <!-- <div class="sb-title">Быстрые ссылки</div> -->
+
+      <a  class="quick-link {% if request.path.startswith('/admin') and not request.path.startswith('/admin/menu') %}is-active{% endif %}"
+   href="/admin" data-rid-link="/admin">
+        <div class="sb-emoji">🛠️</div>
+        <div class="sb-text">
+          <div class="sb-main">Admin</div>
+          <div class="sb-sub">настройки ресторана</div>
+        </div>
+      </a>
+
+      <a  class="quick-link {% if request.path.startswith('/admin/menu') %}is-active{% endif %}"
+   href="/admin/menu?rid=1" data-rid-link="/admin/menu">
+        <div class="sb-emoji">🍔</div>
+        <div class="sb-text">
+          <div class="sb-main">Меню #1</div>
+          <div class="sb-sub">добавить/удалить/импорт</div>
+        </div>
+      </a>
+
+      <a  class="quick-link {% if request.path.startswith('/kitchen') %}is-active{% endif %}"
+   href="/kitchen?rid=1" data-rid-link="/kitchen">
+        <div class="sb-emoji">👨‍🍳</div>
+        <div class="sb-text">
+          <div class="sb-main">Kitchen #1</div>
+          <div class="sb-sub">заказы в реальном времени</div>
+        </div>
+      </a>
+
+      <a  class="quick-link {% if request.path.startswith('/stats') %}is-active{% endif %}"
+   href="/stats?rid=1" data-rid-link="/stats">
+        <div class="sb-emoji">📊</div>
+        <div class="sb-text">
+          <div class="sb-main">Stats #1</div>
+          <div class="sb-sub">статистика и статусы</div>
+        </div>
+      </a>
+
+      <!-- <div class="sb-note">
+        Если ресторанов несколько — меняй <b>rid</b> в ссылках.
+      </div> -->
+    </aside>
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {% block scripts %}{% endblock %}
+
+
+
+
+  <script>
+  (function () {
+    // 1) берём rid из URL
+    const params = new URLSearchParams(location.search);
+    let rid = params.get("rid");
+
+    // 2) если в URL нет — берём последний сохранённый
+    if (!rid) rid = localStorage.getItem("last_rid");
+
+    // 3) если вообще ничего нет — по умолчанию 1
+    if (!rid) rid = "1";
+
+    // 4) сохраняем как "последний использованный"
+    localStorage.setItem("last_rid", rid);
+
+    // 5) обновляем все ссылки, где есть data-rid-link
+    document.querySelectorAll("[data-rid-link]").forEach(a => {
+      const base = a.getAttribute("data-rid-link");
+      a.setAttribute("href", base + "?rid=" + encodeURIComponent(rid));
+    });
+  })();
+  </script>
+</body>
+</html>

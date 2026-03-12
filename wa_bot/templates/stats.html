@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% set title = "Stats" %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/stats.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<h1 class="h1">Stats — Restaurant #{{ rid }}</h1>
+
+<table class="table">
+<tr>
+<th>Показатель</th>
+<th>Значение</th>
+</tr>
+
+<tr>
+<td>Позиции меню</td>
+<td>{{ s["menu_count"] }}</td>
+</tr>
+
+<tr>
+<td>Всего заказов</td>
+<td>{{ s["orders_total"] }}</td>
+</tr>
+
+<tr>
+<td>Общая выручка</td>
+<td>{{ s["sum_total"] }} сом</td>
+</tr>
+</table>
+
+
+<h2 class="h2">Статистика по статусам</h2>
+
+<table class="table">
+<tr>
+<th>Статус</th>
+<th>Кол-во</th>
+</tr>
+
+{% for k,v in s["by_status"].items() %}
+<tr>
+<td>{{ k }}</td>
+<td>{{ v }}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+
+
+<h2 class="h2">Все заказы</h2>
+
+<table class="table">
+
+<tr>
+<th>ID</th>
+<th>Клиент</th>
+<th>Сумма</th>
+<th>Тип</th>
+<th>Оплата</th>
+<th>Дата</th>
+</tr>
+
+{% for o in orders %}
+
+<tr>
+<td>#{{ o.id }}</td>
+<td>{{ o.customer_wa_id }}</td>
+<td>{{ o.total }} сом</td>
+<td>{{ o.order_type or "" }}</td>
+<td>{{ o.payment or "" }}</td>
+<td>{{ o.created_at | dt }}</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="page-title">Меню ресторана #{{ rid }}</h1>
+
+<div class="panel">
+  <div class="panel-title">Добавить / обновить позицию</div>
+
+  <form class="form" method="POST" action="/admin/menu/add">
+    <input type="hidden" name="rid" value="{{ rid }}">
+
+    <label>Название</label>
+    <input class="input" name="name" required>
+
+    <label>Цена (сом)</label>
+    <input class="input" name="price" type="number" required>
+
+    <label>Категория</label>
+    <input class="input" name="category">
+
+    <button class="btn" type="submit">Добавить/обновить</button>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="panel-title">Импорт меню по ссылке</div>
+
+  <form class="form-row" method="POST" action="/admin/menu/import">
+    <input type="hidden" name="rid" value="{{ rid }}">
+
+    <input
+      class="input"
+      name="url"
+      placeholder="https://...workers.dev/"
+      value="https://baha-doner.menu01.workers.dev/"
+      required
+    >
+
+    <label class="checkbox">
+      <input type="checkbox" name="clear_first" value="1">
+      очистить перед импортом
+    </label>
+
+    <button class="btn" type="submit">Импорт</button>
+  </form>
+
+  <div class="hint">
+    Если ресторанов несколько — меняй <b>rid</b> в ссылках слева.
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">Список позиций</div>
+
+  <div class="table-wrap">
+    {% set ns = namespace(last_category='__start__') %}
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th style="width:90px;">ID</th>
+          <th>Название</th>
+          <th style="width:120px;">Цена</th>
+          <th>Категория</th>
+          <th style="width:120px;"></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% if rows %}
+          {% for mid, name, price, category in rows %}
+            {% set current_category = category or "Другое" %}
+
+            {% if ns.last_category != current_category %}
+              <tr>
+                <td colspan="5" style="color:#ffffff; font-weight:700; padding-top:18px;">
+                  {{ current_category }}
+                </td>
+              </tr>
+              {% set ns.last_category = current_category %}
+            {% endif %}
+
+            <tr style="color:#9aa3b2;">
+              <td>{{ mid }}</td>
+              <td>{{ name }}</td>
+              <td>{{ price }}</td>
+              <td>{{ current_category }}</td>
+              <td>
+                <form method="POST" action="/admin/menu/delete">
+                  <input type="hidden" name="rid" value="{{ rid }}">
+                  <input type="hidden" name="id" value="{{ mid }}">
+                  <button class="btn danger" type="submit">Удалить</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="5">(меню пустое)</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

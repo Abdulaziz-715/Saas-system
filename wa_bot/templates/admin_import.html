@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Импорт меню (rid={{ rid }})</h1>
+
+<div class="links">
+  <a href="/admin/menu?rid={{ rid }}">← назад в меню</a>
+</div>
+
+<form class="form" method="POST" action="/admin/menu/import">
+  <input type="hidden" name="rid" value="{{ rid }}">
+
+  <label>URL меню</label>
+  <input name="url" value="https://baha-doner.menu01.workers.dev/" required>
+
+  <label>Метод парсинга</label>
+  <select name="method">
+    <option value="auto">auto (soup → regex)</option>
+    <option value="soup">soup</option>
+    <option value="regex">regex</option>
+  </select>
+
+  <button class="btn" type="submit">Импортировать</button>
+</form>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/kitchen.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set (oid, customer_wa_id, raw_text, order_type, payment, status, total, created_at, updated_at,
+        d_addr, d_ent, d_floor, d_int) = order %}
+
+<h1>Заказ #{{ oid }}</h1>
+
+<div class="actions">
+  <a class="btn" href="/kitchen?rid={{ rid }}">← Kitchen</a>
+</div>
+
+<div class="order-detail">
+  <div><b>Клиент:</b> {{ customer_wa_id }}</div>
+  <div><b>Статус:</b> {{ status }}</div>
+  <div><b>Тип:</b> {{ order_type or '' }}</div>
+  <div><b>Оплата:</b> {{ payment or '' }}</div>
+  <div><b>Сумма:</b> {{ total }} сом</div>
+  <div><b>Создан:</b> {{ created_at | dt }}</div>
+</div>
+
+
+{% if order[9] %}
+  <h3 class="panel-title">Доставка</h3>
+
+  <div style="display:grid; gap:5px; color:#ffffff;">
+    <div><b>Адрес:</b> {{ order[9] or "" }}</div>
+    <div><b>Подъезд:</b> {{ order[10] or "" }}</div>
+    <div><b>Этаж:</b> {{ order[11] or "" }}</div>
+    <div><b>Домофон:</b> {{ order[12] or "" }}</div>
+  </div>
+{% endif %}
+
+<h3>Позиции</h3>
+<ul>
+  {% for (n, q, p) in items %}
+    <li>{{ n }} × {{ q }} {% if p is not none %}— {{ p }} сом{% endif %}</li>
+  {% endfor %}
+  {% if not items %}
+    <li>(нет)</li>
+  {% endif %}
+</ul>
+
+{% if (order_type or '')|lower == 'доставка' %}
+<h3>Доставка</h3>
+<ul>
+  <li>Адрес: <b>{{ d_addr or '' }}</b></li>
+  <li>Подъезд: <b>{{ d_ent or '' }}</b></li>
+  <li>Этаж: <b>{{ d_floor or '' }}</b></li>
+  <li>Домофон: <b>{{ d_int or '' }}</b></li>
+</ul>
+{% endif %}
+
+<div class="actions">
+  <form method="POST" action="/kitchen/order/accept">
+    <input type="hidden" name="rid" value="{{ rid }}">
+    <input type="hidden" name="id" value="{{ oid }}">
+    <button class="btn" type="submit">Принять</button>
+  </form>
+
+  <form method="POST" action="/kitchen/order/done">
+    <input type="hidden" name="rid" value="{{ rid }}">
+    <input type="hidden" name="id" value="{{ oid }}">
+    <button class="btn danger" type="submit">Готово</button>
+  </form>
+</div>
+
+<h3>Raw</h3>
+<pre class="raw">{{ raw_text or '' }}</pre>
+
+{% endblock %}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Заказ{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #132a57 0%, #081224 45%, #050b16 100%);
+      color: #fff;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    .public-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+    }
+
+    .public-title {
+      font-size: 42px;
+      font-weight: 900;
+      margin: 0 0 20px;
+      line-height: 1;
+    }
+
+    .panel {
+      margin-bottom: 18px;
+    }
+
+    .status-card{
+      border:2px solid transparent;
+      transition:0.3s;
+    }
+
+    .status-card.new{
+      border:3px solid #4da3ff;
+      }
+
+      .status-card.in_progress{
+      border:3px solid orange;
+      }
+
+      .status-card.done{
+      border:3px solid #36d17a;
+      }
+
+    .order-progress{
+      display:flex;
+      justify-content:space-between;
+      margin:20px 0 30px 0;
+    }
+
+    .step{
+      text-align:center;
+      flex:1;
+      opacity:0.4;
+      transition:0.3s;
+    }
+
+    .step.active{
+      opacity:1;
+    }
+
+    .step span{
+      display:block;
+      font-size:12px;
+      margin-top:6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="public-wrap">
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

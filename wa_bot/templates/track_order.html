@@ -1,0 +1,134 @@
+{% extends "public_base.html" %}
+{% block title %}Отслеживание заказа{% endblock %}
+{% block content %}
+
+<h1 class="public-title">Заказ #{{ order[1] }}</h1>
+
+<a href="javascript:history.back()" class="btn" style="display:inline-flex; text-decoration: none; margin-bottom:18px;">← Назад</a>
+
+<div id="status-card" class="panel status-card {{ order[6] }}">
+  <div class="panel-title">Статус заказа</div>
+
+  <div style="display:grid; gap:10px; color:#ffffff;">
+    <div>
+<b>Статус:</b>
+<span id="status-text" class="status {{ order[6] }}">
+{% if order[6] == "new" %}
+Заказ оформлен
+{% elif order[6] == "in_progress" %}
+Принят и взят в работу
+{% elif order[6] == "done" %}
+Готов
+{% else %}
+{{ order[6] }}
+{% endif %}
+</span>
+</div>
+    <div>
+  <b>Тип:</b>
+  <span id="order-type-text">
+    {% if order[4] == "delivery" %}
+      Доставка
+    {% elif order[4] == "pickup" %}
+      Самовывоз
+    {% elif order[4] == "in_place" %}
+      В заведении
+    {% else %}
+      {{ order[4] or "" }}
+    {% endif %}
+  </span>
+</div>
+
+<div>
+  <b>Оплата:</b>
+  <span id="payment-text">
+    {% if order[5] == "cash" %}
+      Наличные
+    {% elif order[5] == "transfer" %}
+      Переводом
+    {% else %}
+      {{ order[5] or "" }}
+    {% endif %}
+  </span>
+</div>
+    <div><b>Сумма:</b> {{ order[7] or 0 }} сом</div>
+    <div><b>Создан:</b> {{ (order[8] | dt) or "" }}</div>
+  </div>
+</div>
+
+{% if order[10] %}
+<div class="panel">
+  <div class="panel-title">Доставка</div>
+
+  <div style="display:grid; gap:10px; color:#ffffff;">
+    <div><b>Адрес:</b> {{ order[10] or "" }}</div>
+    <div><b>Подъезд:</b> {{ order[11] or "" }}</div>
+    <div><b>Этаж:</b> {{ order[12] or "" }}</div>
+    <div><b>Домофон:</b> {{ order[13] or "" }}</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <div class="panel-title">Позиции</div>
+
+  <div style="display:grid; gap:10px;">
+    {% for name, qty, price in items %}
+      <div style="display:flex; justify-content:space-between; gap:12px; color:#ffffff;">
+        <div>{{ name }} x{{ qty }}</div>
+        <div>{% if price is not none %}{{ price * qty }} сом{% else %}-{% endif %}</div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+<script>
+const orderId = {{ order[1] }};
+const trackingKey = "{{ order[14] }}";
+let lastKnownStatus = "{{ order[6] }}";
+
+async function updateStatus() {
+  try {
+    const res = await fetch(`/api/track/${orderId}?key=${trackingKey}`);
+    const data = await res.json();
+
+    if (!data.ok) return;
+
+    const statusText = document.getElementById("status-text");
+    const statusCard = document.getElementById("status-card");
+
+    if (statusText) {
+      statusText.innerText = data.status_ru;
+      statusText.className = "status " + data.status;
+    }
+
+    if (statusCard) {
+      statusCard.className = "panel status-card " + data.status;
+    }
+
+    lastKnownStatus = data.status;
+  } catch (e) {
+    console.log("update error", e);
+  }
+}
+
+function closeTrackingIfNeeded() {
+  if (lastKnownStatus !== "done") return;
+
+  try {
+    navigator.sendBeacon(
+      `/api/track/${orderId}/close?key=${encodeURIComponent(trackingKey)}`
+    );
+  } catch (e) {
+    console.log("close tracking error", e);
+  }
+}
+
+window.addEventListener("beforeunload", closeTrackingIfNeeded);
+
+updateStatus();
+setInterval(updateStatus, 5000);
+</script>
+
+{% endblock %}

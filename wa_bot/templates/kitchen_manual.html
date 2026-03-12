@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1 class="h1">Ручной заказ</h1>
+
+<div class="manual-layout">
+
+  <div class="manual-left">
+    <div class="manual-panel-title">Категории</div>
+
+    <div class="manual-categories">
+      {% for c in categories %}
+        <a class="manual-category-btn {% if c == active_category %}manual-category-btn-active{% endif %}"
+           href="/kitchen/manual?rid={{ rid }}&cat={{ c }}">
+          {{ c }}
+        </a>
+      {% endfor %}
+    </div>
+
+    <br>
+    <a class="btn manual-back-btn" href="/kitchen?rid={{rid}}">← Kitchen</a>
+  </div>
+
+  <div class="manual-right">
+    <div class="manual-panel-title">
+      {{ active_category or "Блюда" }}
+    </div>
+
+    <div class="manual-table-wrap">
+        <table class="manual-table">
+          <thead>
+            <tr>
+              <th>Блюдо</th>
+              <th>Цена</th>
+              <th>Кол-во</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for name,price in items %}
+            <tr>
+              <td>{{ name }}</td>
+              <td>{{ price }} сом</td>
+              <td colspan="2">
+                <form method="POST" action="/kitchen/manual/add" class="manual-add-form">
+                  <input type="hidden" name="rid" value="{{rid}}">
+                  <input type="hidden" name="name" value="{{name}}">
+                  <input type="hidden" name="cat" value="{{ active_category or '' }}">
+
+                  <input type="number" name="qty" value="1" min="1" class="qty">
+                  <button type="submit" class="btn-plus">+</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+  </div>
+
+</div>
+
+<div class="manual-cart-box">
+  <div class="manual-panel-title">Собранный заказ</div>
+
+  {% if cart_items %}
+    <div class="manual-cart-list">
+      {% for name, qty, price, line_total in cart_items %}
+        <div class="manual-cart-row">
+          <div class="manual-cart-left">
+            <form method="POST" action="/kitchen/manual/minus" class="manual-minus-form">
+              <input type="hidden" name="rid" value="{{ rid }}">
+              <input type="hidden" name="name" value="{{ name }}">
+              <input type="hidden" name="cat" value="{{ active_category or '' }}">
+              <button type="submit" class="btn-minus">−</button>
+            </form>
+
+            <div>{{ name }} x{{ qty }}</div>
+          </div>
+
+          <div>{{ line_total }} сом</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="manual-cart-total">
+      Итого: {{ cart_total }} сом
+    </div>
+
+    <div class="manual-cart-actions">
+      <form method="POST" action="/kitchen/manual/clear">
+        <input type="hidden" name="rid" value="{{ rid }}">
+        <button type="submit" class="btn">Очистить</button>
+      </form>
+
+      <form method="POST" action="/kitchen/manual/done" class="manual-done-form">
+        <input type="hidden" name="rid" value="{{ rid }}">
+
+        <select name="payment" class="manual-payment-select">
+          <option value="cash">💵Наличные</option>
+          <option value="card">💳Карта</option>
+        </select>
+
+        <button type="submit" class="btn">Готово</button>
+      </form>
+    </div>
+  {% else %}
+    <div class="empty">(ничего не добавлено)</div>
+  {% endif %}
+</div>
+
+{% endblock %}
